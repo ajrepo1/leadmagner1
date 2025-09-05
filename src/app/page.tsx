@@ -86,8 +86,7 @@ export default function Home() {
           niche: appState.selectedNiche,
           leadMagnetType: type,
         });
-
-        // The content from the AI is now a JSON string with title and content
+        
         const { title, content } = JSON.parse(result.content);
 
         setAppState(prev => ({

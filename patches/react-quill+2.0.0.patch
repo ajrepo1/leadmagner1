@@ -1,0 +1,302 @@
+diff --git a/node_modules/react-quill/lib/index.js b/node_modules/react-quill/lib/index.js
+index 2735747..b8054be 100644
+--- a/node_modules/react-quill/lib/index.js
++++ b/node_modules/react-quill/lib/index.js
+@@ -10,7 +10,7 @@
+ var _react = _interopRequireWildcard(require("react"));
+ var _propTypes = _interopRequireDefault(require("prop-types"));
+ var _quill = _interopRequireDefault(require("quill"));
+-var _reactDom = _interopRequireDefault(require("react-dom"));
++var _reactDom = require("react-dom");
+ var _deepEqual = _interopRequireDefault(require("deep-equal"));
+ function _getRequireWildcardCache(nodeInterop) { if (typeof WeakMap !== "function") return null; var cache = new WeakMap(); var newCache = new WeakMap(); return (_getRequireWildcardCache = function (nodeInterop) { return nodeInterop ? newCache : cache; })(nodeInterop); }
+ function _interopRequireWildcard(obj, nodeInterop) { if (!nodeInterop && obj && obj.__esModule) { return obj; } if (obj === null || typeof obj !== "object" && typeof obj !== "function") { return { default: obj }; } var cache = _getRequireWildcardCache(nodeInterop); if (cache && cache.has(obj)) { return cache.get(obj); } var newObj = {}; var hasPropertyDescriptor = Object.defineProperty && Object.getOwnPropertyDescriptor; for (var key in obj) { if (key !== "default" && Object.prototype.hasOwnProperty.call(obj, key)) { var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key) : null; if (desc && (desc.get || desc.set)) { Object.defineProperty(newObj, key, desc); } else { newObj[key] = obj[key]; } } } newObj.default = obj; if (cache) { cache.set(obj, newObj); } return newObj; }
+@@ -370,7 +370,7 @@
+   },
+   setEditorSelection: function setEditorSelection(quill, range) {
+     if (range) {
+-      var blurry = _reactDom.default.findDOMNode(quill.root).parentNode.querySelector(':focus');
++      var blurry = this.quill.root.parentNode.querySelector(':focus');
+       if (blurry === null) {
+         quill.setSelection(range, 'silent');
+       }
+@@ -382,7 +382,7 @@
+   },
+   setEditorTabIndex: function setEditorTabIndex(editor, tabIndex) {
+     if (editor === null || editor === void 0 ? void 0 : editor.root) {
+-      editor.root.setAttribute('tabindex', tabIndex);
++      (editor === null || editor === void 0 ? void 0 : editor.root).setAttribute('tabindex', tabIndex);
+     }
+   },
+   setEditorReadOnly: function setEditorReadOnly(editor, value) {
+@@ -404,7 +404,7 @@
+       return this.state.value;
+     }
+   }, {
+-    key: "getEditor",
++    key: "getEditor", //DEPRECATED
+     value: function getEditor() {
+       return this.quill;
+     }
+@@ -414,7 +414,7 @@
+   },
+   blur: function blur() {
+     this.quill.blur();
+-    this.setEditorSelection(this.quill, {
++    this.setEditorSelection(this.quill, this.quill.getSelection());
++  },
++  unprivilegedEditor: function unprivilegedEditor() {
++    return this.quill;
++  },
++  componentDidMount: function componentDidMount() {
++    this.instantiateEditor();
++    this.setEditorSelection(this.quill, this.quill.getSelection());
++  },
++  componentDidUpdate: function componentDidUpdate(prevProps, prevState) {
++    if (this.props.value !== prevProps.value) {
++      this.setEditorContents(this.quill, this.props.value);
++    }
++    if (this.props.readOnly !== prevProps.readOnly) {
++      this.setEditorReadOnly(this.quill, this.props.readOnly);
++    }
++    if (!(0, _deepEqual.default)(this.props.modules, prevProps.modules)) {
++      this.instantiateEditor();
++    }
++  },
++  componentWillUnmount: function componentWillUnmount() {
++    this.destroyEditor();
++  },
++  shouldComponentUpdate: function shouldComponentUpdate(nextProps, nextState) {
++    return !((0, _deepEqual.default)(this.props, nextProps) && (0, _deepEqual.default)(this.state, nextState));
++  },
++  instantiateEditor: function instantiateEditor() {
++    if (this.quill) this.destroyEditor();
++    this.quill = this.createEditor(this.getEditingArea(), this.getEditorConfig());
++  },
++  destroyEditor: function destroyEditor() {
++    if (!this.quill) return;
++    this Quill.find(this.quill.root.parentNode);
++    delete this.quill;
++  },
++  getEditingArea: function getEditingArea() {
++    if (!this.editingArea) {
++      throw new Error('Instantiating Quill requires an element to be specified.');
++    }
++    return this.editingArea.current;
++  },
++  getEditorConfig: function getEditorConfig() {
++    return {
++      bounds: this.props.bounds,
++      formats: this.props.formats,
++      modules: this.props.modules,
++      placeholder: this.props.placeholder,
++      readOnly: this.props.readOnly,
++      scrollingContainer: this.props.scrollingContainer,
++      theme: this       .props.theme
++    };
++  },
++  createEditor: function createEditor(element, config) {
++    var quill = new this.Quill(element, config);
++    var editor = quill;
++    if (this.props.value) {
++      this.setEditorContents(editor, this.props.value);
++    }
++    this.setEditorTabIndex(editor, this.props.tabIndex);
++    this.hookupEditor(editor);
++    return editor;
++  },
++  hookupEditor: function hookupEditor(editor) {
++    editor.on('selection-change', (range, oldRange, source) => {
++      if (!this.onEditorChangeSelection) return;
++      this.onEditorChangeSelection(range, source, editor);
++    });
++    editor.on('text-change', (delta, oldDelta, source) => {
++      if (!this.onEditorChange) return;
++      this.onEditorChange(editor.root.innerHTML, delta, source, editor);
++    });
++  },
++  setEditorContents: function setEditorContents(editor, value) {
++    var sel = editor.getSelection();
++    if (typeof value === 'string') {
++      editor.setContents(editor.clipboard.convert(value));
+     } else {
+-      this.quill.setSelection(null, 'silent');
++      editor.setContents(value);
+     }
+-  },
+-  unprivilegedEditor: function unprivilegedEditor() {
+-    return this.quill;
+-  },
+-  componentDidMount: function componentDidMount() {
+-    this.instantiateEditor();
+-    this.setEditorSelection(this.quill, this.quill.getSelection());
+-  },
+-  componentDidUpdate: function componentDidUpdate(prevProps, prevState) {
+-    if (this.props.value !== prevProps.value) {
+-      this.setEditorContents(this.quill, this.props.value);
+-    }
+-    if (this.props.readOnly !== prevProps.readOnly) {
+-      this.setEditorReadOnly(this.quill, this.props.readOnly);
+-    }
+-    if (!(0, _deepEqual.default)(this.props.modules, prevProps.modules)) {
+-      this.instantiateEditor();
+-    }
+-  },
+-  componentWillUnmount: function componentWillUnmount() {
+-    this.destroyEditor();
+-  },
+-  shouldComponentUpdate: function shouldComponentUpdate(nextProps, nextState) {
+-    return !((0, _deepEqual.default)(this.props, nextProps) && (0, _deepEqual.default)(this.state, nextState));
+-  },
+-  instantiateEditor: function instantiateEditor() {
+-    if (this.quill) this.destroyEditor();
+-    this.quill = this.createEditor(this.getEditingArea(), this.getEditorConfig());
+-  },
+-  destroyEditor: function destroyEditor() {
+-    if (!this.quill) return;
+-    this.quill.off('selection-change', this.onEditorChangeSelection);
+-    this.quill.off('text-change', this.onEditorChange);
+-    var editor = this.quill;
+-    this.quill = null;
+-  },
+-  getEditingArea: function getEditingArea() {
+-    return _reactDom.default.findDOMNode(this.editingArea.current);
+-  },
+-  getEditorConfig: function getEditorConfig() {
+-    return {
+-      bounds: this.props.bounds,
+-      formats: this.props.formats,
+-      modules: this.props.modules,
+-      placeholder: this.props.placeholder,
+-      readOnly: this.props.readOnly,
+-      scrollingContainer: this.props.scrollingContainer,
+-      theme: this.props.theme
++    _react.default.useEffect(() => {
++      this.setEditorSelection(editor, sel);
++    }, []);
++  },
++  setEditorSelection: function setEditorSelection(editor, range) {
++    if (range) {
++      // To avoid issues with format errors when the editor is still loading
++      try {
++        editor.setSelection(range);
++      } catch(err) {}
++    } else {
++      editor.setSelection(null);
+     }
+-  },
+-  createEditor: function createEditor(element, config) {
+-    var quill = new this.Quill(element, config);
+-    var editor = quill;
+-    if (this.props.value) {
+-      this.setEditorContents(editor, this.props.value);
+-    }
+-    this.setEditorTabIndex(editor, this.props.tabIndex);
+-ag-Grid: Making our mark on a tricky component
+-    this.hookupEditor(editor);
+-    return editor;
+-  },
+-  hookupEditor: function hookupEditor(editor) {
+-    editor.on('selection-change', this.onEditorChangeSelection);
+-    editor.on('text-change', this.onEditorChange);
+-  },
+-  setEditorContents: function setEditorContents(editor, value) {
+-    var sel = editor.getSelection();
+-    if (typeof value === 'string') {
+-      editor.setContents(editor.clipboard.convert(value));
+-    } else {
+-      editor.setContents(value);
+-    }
+-    _react.default.useEffect(() => {
+-      this.setEditorSelection(editor, sel);
+-    }, []);
+-  },
+-  setEditorSelection: function setEditorSelection(editor, range) {
+-    if (range) {
+-      try {
+-        editor.setSelection(range);
+      } catch (err) {}
+-    } else {
+-      editor.setSelection(null);
+-    }
+   },
+-  setEditorTabIndex: function setEditorTabIndex(editor, tabIndex) {
+-    if (editor.root) {
+-      editor.root.setAttribute('tabindex', tabIndex);
++  setEditorTabIndex: function setEditorTabIndex(editor, tabIndex) { //tabIndex is a number
++    if (editor && editor.root) { // Make sure editor and editor.root are defined
++      editor.root.setAttribute('tabindex', tabIndex.toString());
+     }
+   },
+-  setEditorReadOnly: function setEditorReadOnly(editor, value) {
+-    editor.enable(!value);
+-  },
+-  onEditorChange: function onEditorChange(value, delta, source, editor) {
+-    if (this.isControlled()) {
+-      this.setState({
+-        value: value
+-      });
+-    }
+-    if (this.props.onChange) {
+-      this.props.onChange(value, delta, source, editor.getContents(), editor.getSelection());
+-    }
+-  },
+-  onEditorChangeSelection: function onEditorChangeSelection(range, source, editor) {
+-    if (this.props.onChangeSelection) {
+-      this.props.onChangeSelection(range, source, editor);
+-    }
+-  },
+   render: function render() {
+     return _react.default.createElement("div", {
+       id: this.props.id,
+diff --git a/node_modules/react-quill/lib/mixin.js b/node_modules/react-quill/lib/mixin.js
+index 451b682..8859942 100644
+--- a/node›_modules/react-quill/lib/mixin.js
++++ b/node›_modules/react-quill/lib/mixin.js
+@@ -1,6 +1,6 @@
+ 'use strict';
+ 
+-var ReactDOM = require('react-dom');
++var ReactDOM = require('react-dom/client');
+ var Quill = require('quill');
+ var deepEqual = require('deep-equal');
+ 
+@@ -14,7 +14,7 @@
+ 		 */
+ 		setEditorSelection: function(quill, range) {
+ 			if (range) {
+-				// We can't be certain that quill.setSelection(0) will move the
+-				// cursor to the beginning of the editor, so we need to store
+-				// the editor's scroll position and restore it after the change.
+-				var sel = quill.getSelection();
+-				var editor = ReactDOM.findDOMNode(this.refs.editor);
+-				var scrollTop = editor.scrollTop;
+-				quill.setSelection(range, 'silent');
+-				editor.scrollTop = scrollTop;
++				// We can't be certain that quill.setSelection(0) will move the
++				// cursor to the beginning of the editor, so we need to store
++				// the editor's scroll position and restore it after the change.
++				var sel = quill.getSelection();
++				var editor = this.editingArea.current;
++				var scrollTop = editor.scrollTop;
++				quill.setSelection(range, 'silent');
++				editor.scrollTop = scrollTop;
+ 			}
+ 		},
+ 
+@@ -28,7 +28,7 @@
+ 		 * the instance.
+ 		 */
+ 		getEditingArea: function() {
+-			return ReactDOM.findDOMNode(this.refs.editor);
++			return this.editingArea.current;
+ 		},
+ 
+ 		/*
+@@ -155,4 +155,4 @@
+ 
+ };
+ 
+-module.exports = QuillMixin;
++module.exports = QuillMixin;
+\ No newline at end of file
