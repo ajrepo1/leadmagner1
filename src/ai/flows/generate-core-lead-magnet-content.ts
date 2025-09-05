@@ -35,7 +35,7 @@ You will generate the core content for a lead magnet of type "{{leadMagnetType}}
 
 Your response MUST be formatted as follows:
 1.  The very first line MUST be the title of the lead magnet.
-2.  Use '###' for headings (e.g., '### Step 1: Do this').
+2.  Use '###' for headings (e.g., '### Step 1: Do this'). Do not include any other markdown like bolding or asterisks.
 3.  Use '- ' for list items.
 4.  Ensure there are two newlines between the title and the first line of content.
 

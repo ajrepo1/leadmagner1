@@ -87,10 +87,10 @@
     color: var(--preview-primary);
   }
   .template-classic .preview-content p, .template-classic .preview-content li {
-    @apply mb-2 leading-relaxed text-center;
+    @apply mb-2 leading-relaxed text-left;
   }
   .template-classic .preview-content ul {
-      @apply list-disc list-inside text-center;
+      @apply list-disc list-inside text-left;
   }
   .template-classic .preview-footer {
     @apply mt-8 text-center text-xs;
@@ -118,10 +118,10 @@
     border-color: var(--preview-primary);
   }
   .template-modern .preview-content p, .template-modern .preview-content li {
-    @apply mb-2 text-center;
+    @apply mb-2 text-left;
   }
   .template-modern .preview-content ul {
-      @apply list-disc list-inside text-center;
+      @apply list-disc list-inside text-left;
   }
   .template-modern .preview-footer {
     @apply mt-8 text-center text-xs;
@@ -143,10 +143,10 @@
     @apply text-xl font-semibold font-headline mt-6 mb-3 text-center;
   }
   .template-minimalist .preview-content p, .template-minimalist .preview-content li {
-    @apply mb-2 text-center;
+    @apply mb-2 text-left;
   }
   .template-minimalist .preview-content ul {
-      @apply list-none p-0 text-center;
+      @apply list-none p-0 text-left;
   }
   .template-minimalist .preview-content ul li::before {
     content: '→';
