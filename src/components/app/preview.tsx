@@ -1,6 +1,7 @@
 'use client';
 
 import type { FC } from 'react';
+import { useMemo } from 'react';
 import type { LeadMagnet } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
@@ -32,6 +33,8 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
       const canvas = await html2canvas(previewElement, {
         scale: 2, // Higher scale for better quality
         useCORS: true,
+        windowWidth: previewElement.scrollWidth,
+        windowHeight: previewElement.scrollHeight,
       });
 
       const imgData = canvas.toDataURL('image/png');
@@ -45,22 +48,26 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
       
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
+      
       const canvasWidth = canvas.width;
       const canvasHeight = canvas.height;
-      const ratio = canvasWidth / canvasHeight;
       
-      let newCanvasWidth = pdfWidth;
-      let newCanvasHeight = newCanvasWidth / ratio;
+      const ratio = pdfWidth / canvasWidth;
+      const totalPdfHeight = canvasHeight * ratio;
       
-      if (newCanvasHeight > pdfHeight) {
-          newCanvasHeight = pdfHeight;
-          newCanvasWidth = newCanvasHeight * ratio;
+      let heightLeft = totalPdfHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, totalPdfHeight);
+      heightLeft -= pdfHeight;
+
+      while (heightLeft > 0) {
+        position = heightLeft - totalPdfHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, totalPdfHeight);
+        heightLeft -= pdfHeight;
       }
       
-      const x = (pdfWidth - newCanvasWidth) / 2;
-      const y = 0; // Align to top
-
-      pdf.addImage(imgData, 'PNG', x, y, newCanvasWidth, newCanvasHeight);
       pdf.save(`${title.replace(/ /g, '_')}.pdf`);
 
       toast({ title: 'PDF downloaded successfully!', variant: 'default' });
@@ -71,21 +78,38 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
     }
   };
   
-  const renderContent = () => {
-    return content.split('\n').map((line, index) => {
-      if (line.startsWith('### ')) {
-        return <h2 key={index}>{line.substring(4)}</h2>;
-      }
-      if (line.startsWith('- ')) {
-        // This will be styled by Tailwind's list-disc and list-inside
-        return <li key={index}>{line.substring(2)}</li>;
-      }
-      if (line.trim() === '') {
-        return <br key={index} />;
-      }
-      return <p key={index}>{line}</p>;
-    });
-  };
+  const renderedContent = useMemo(() => {
+    const lines = content.split('\n');
+    let elements = [];
+    let listItems = [];
+
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        // If we encounter a line that doesn't start with '-', but we have list items, close the list.
+        if (!line.startsWith('- ') && listItems.length > 0) {
+            elements.push(<ul key={`ul-${i - 1}`}>{listItems}</ul>);
+            listItems = [];
+        }
+
+        if (line.startsWith('### ')) {
+            elements.push(<h2 key={i}>{line.substring(4)}</h2>);
+        } else if (line.startsWith('- ')) {
+            listItems.push(<li key={i}>{line.substring(2)}</li>);
+        } else if (line.trim() === '') {
+            elements.push(<br key={i} />);
+        } else {
+            elements.push(<p key={i}>{line}</p>);
+        }
+    }
+
+    // If there are any remaining list items after the loop, add them.
+    if (listItems.length > 0) {
+        elements.push(<ul key={`ul-${lines.length}`}>{listItems}</ul>);
+    }
+
+    return elements;
+  }, [content]);
 
   return (
     <div className="flex flex-col h-full">
@@ -100,13 +124,13 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
         <div
           id="pdf-preview"
           className={cn(
-            'bg-white text-black font-body w-[210mm] min-h-[297mm] scale-[0.3] sm:scale-[0.45] md:scale-[0.35] lg:scale-[0.4] xl:scale-[0.5] origin-top-left',
+            'bg-white text-black font-body w-full min-h-[297mm] p-8',
             `template-${template}`
           )}
           style={{
             '--preview-primary': primaryColor,
             color: textColor,
-             fontSize: '18px',
+            fontSize: '22px',
           } as React.CSSProperties}
         >
           <div className="preview-header">
@@ -114,7 +138,7 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
             <h1 className="preview-title">{title}</h1>
           </div>
           <div className="preview-content">
-             {renderContent()}
+             {renderedContent}
           </div>
           <div className="preview-footer">
             <p>Generated with Lead Magnet Forge</p>

@@ -31,7 +31,7 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateCoreLeadMagnetContentOutputSchema},
   prompt: `You are an expert in creating compelling lead magnets.
 
-You will generate the core content for a lead magnet of type "{{leadMagnetType}}" in the niche "{{niche}}".
+You will generate the core content for a lead magnet of type "{{leadMagnetType}}" in the niche "{{niche}}". The content should be comprehensive and detailed, aiming for a word count of at least 800 words to ensure it's valuable and spans multiple pages.
 
 Your response MUST be formatted as follows:
 1.  The very first line MUST be the title of the lead magnet.
