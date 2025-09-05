@@ -16,11 +16,6 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import 'react-quill/dist/quill.snow.css'; // import styles
 
-const ReactQuill = useMemo(
-  () => dynamic(() => import('react-quill'), { ssr: false }),
-  []
-);
-
 const templates: { name: Template; label: string; imageUrl: string }[] = [
   { name: 'classic', label: 'Classic', imageUrl: 'https://picsum.photos/200/280?random=1' },
   { name: 'modern', label: 'Modern', imageUrl: 'https://picsum.photos/200/280?random=2' },
@@ -32,6 +27,11 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
   onUpdateLeadMagnet,
   onUpdateCustomization,
 }) => {
+  const ReactQuill = useMemo(
+    () => dynamic(() => import('react-quill'), { ssr: false }),
+    []
+  );
+
   const handleLogoUpload = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
