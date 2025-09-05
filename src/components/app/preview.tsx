@@ -35,7 +35,7 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
     const flushList = (key: string) => {
       if (listItems.length > 0) {
         elements.push(
-          <ul key={key} className="list-disc list-inside mb-4 text-left">
+          <ul key={key} className="list-disc list-inside my-4 text-left">
             {listItems.map((item, index) => <li key={index}>{item}</li>)}
           </ul>
         );
@@ -60,7 +60,7 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
       } else {
         flushList(`ul-${i}-pre`);
         if (line) {
-          elements.push(<p key={i} className="mb-4 text-left">{line}</p>);
+          elements.push(<p key={i} className="my-4 text-left">{line}</p>);
         }
       }
     }
@@ -198,7 +198,7 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
         <div
           id="pdf-preview"
           className={cn(
-            'bg-white text-black font-body w-full min-h-full p-8', // min-h-full instead of fixed cm
+            'bg-white text-black font-body w-full min-h-full',
             `template-${template}`
           )}
           style={{

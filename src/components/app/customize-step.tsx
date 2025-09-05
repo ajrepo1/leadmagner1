@@ -58,12 +58,13 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
                     />
                   </div>
                   <div>
-                    <Label htmlFor="content">Content</Label>
+                    <Label htmlFor="content">Content (Markdown supported)</Label>
                     <Textarea
                       id="content"
                       value={appState.leadMagnet.content}
                       onChange={(e) => onUpdateLeadMagnet('content', e.target.value)}
-                      className="h-96"
+                      className="h-96 font-mono"
+                      placeholder="Use markdown for formatting. For example:&#10;# Heading 1&#10;## Heading 2&#10;- List item"
                     />
                   </div>
                 </TabsContent>
