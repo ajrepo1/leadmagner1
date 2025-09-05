@@ -61,7 +61,6 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
                     <Label htmlFor="content">Content</Label>
                     <div className="bg-white mt-2">
                       <Editor
-                        apiKey="YOUR_TINYMCE_API_KEY"
                         init={{
                           height: 400,
                           menubar: false,
