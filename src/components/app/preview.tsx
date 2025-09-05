@@ -71,15 +71,42 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
     }
   };
   
-  const formattedContent = content.split('\n').map((paragraph, index) => {
-    if (paragraph.startsWith('### ')) {
-      return <h2 key={index} className="preview-content-h2">{paragraph.substring(4)}</h2>;
-    }
-    if (paragraph.startsWith('- ')) {
-        return <ul key={index} className="preview-content-ul"><li>{paragraph.substring(2)}</li></ul>
-    }
-    return <p key={index}>{paragraph}</p>;
-  });
+  const renderContent = () => {
+    const elements: React.ReactNode[] = [];
+    const lines = content.split('\n');
+    let listItems: string[] = [];
+    
+    const flushList = (key: string | number) => {
+        if (listItems.length > 0) {
+            elements.push(
+                <ul key={key} className="preview-content-ul">
+                    {listItems.map((item, i) => (
+                        <li key={i}>{item}</li>
+                    ))}
+                </ul>
+            );
+            listItems = [];
+        }
+    };
+    
+    lines.forEach((line, index) => {
+        if (line.startsWith('### ')) {
+            flushList(`list-before-h2-${index}`);
+            elements.push(<h2 key={`h2-${index}`} className="preview-content-h2">{line.substring(4)}</h2>);
+        } else if (line.startsWith('- ')) {
+            listItems.push(line.substring(2));
+        } else if (line.trim() !== '') {
+            flushList(`list-before-p-${index}`);
+            elements.push(<p key={`p-${index}`}>{line}</p>);
+        } else {
+            flushList(`list-before-blank-${index}`);
+        }
+    });
+
+    flushList('list-at-end');
+    
+    return elements;
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -107,7 +134,7 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
             <h1 className="preview-title">{title}</h1>
           </div>
           <div className="preview-content">
-             {formattedContent}
+             {renderContent()}
           </div>
           <div className="preview-footer">
             <p>Generated with Lead Magnet Forge</p>
