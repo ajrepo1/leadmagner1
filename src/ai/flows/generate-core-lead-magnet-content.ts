@@ -31,7 +31,13 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateCoreLeadMagnetContentOutputSchema},
   prompt: `You are an expert in creating compelling lead magnets.
 
-You will generate the core content for a lead magnet of type "{{leadMagnetType}}" in the niche "{{niche}}". The content should include how-to steps and be structured in a way that is easy to read and follow.
+You will generate the core content for a lead magnet of type "{{leadMagnetType}}" in the niche "{{niche}}".
+
+Your response MUST be formatted as follows:
+1.  The very first line MUST be the title of the lead magnet.
+2.  Use '###' for headings (e.g., '### Step 1: Do this').
+3.  Use '- ' for list items.
+4.  Ensure there are two newlines between the title and the first line of content.
 
 Niche: {{niche}}
 Lead Magnet Type: {{leadMagnetType}}

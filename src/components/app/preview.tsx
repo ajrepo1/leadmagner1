@@ -31,7 +31,7 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
     try {
       const canvas = await html2canvas(previewElement, {
         scale: 2, // Higher scale for better quality
-        useCORS: true, 
+        useCORS: true,
       });
 
       const imgData = canvas.toDataURL('image/png');
@@ -58,7 +58,7 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
       }
       
       const x = (pdfWidth - newCanvasWidth) / 2;
-      const y = (pdfHeight - newCanvasHeight) / 2;
+      const y = 0; // Align to top
 
       pdf.addImage(imgData, 'PNG', x, y, newCanvasWidth, newCanvasHeight);
       pdf.save(`${title.replace(/ /g, '_')}.pdf`);
@@ -72,40 +72,19 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
   };
   
   const renderContent = () => {
-    const elements: React.ReactNode[] = [];
-    const lines = content.split('\n');
-    let listItems: string[] = [];
-    
-    const flushList = (key: string | number) => {
-        if (listItems.length > 0) {
-            elements.push(
-                <ul key={key} className="preview-content-ul">
-                    {listItems.map((item, i) => (
-                        <li key={i}>{item}</li>
-                    ))}
-                </ul>
-            );
-            listItems = [];
-        }
-    };
-    
-    lines.forEach((line, index) => {
-        if (line.startsWith('### ')) {
-            flushList(`list-before-h2-${index}`);
-            elements.push(<h2 key={`h2-${index}`} className="preview-content-h2">{line.substring(4)}</h2>);
-        } else if (line.startsWith('- ')) {
-            listItems.push(line.substring(2));
-        } else if (line.trim() !== '') {
-            flushList(`list-before-p-${index}`);
-            elements.push(<p key={`p-${index}`}>{line}</p>);
-        } else {
-            flushList(`list-before-blank-${index}`);
-        }
+    return content.split('\n').map((line, index) => {
+      if (line.startsWith('### ')) {
+        return <h2 key={index}>{line.substring(4)}</h2>;
+      }
+      if (line.startsWith('- ')) {
+        // This will be styled by Tailwind's list-disc and list-inside
+        return <li key={index}>{line.substring(2)}</li>;
+      }
+      if (line.trim() === '') {
+        return <br key={index} />;
+      }
+      return <p key={index}>{line}</p>;
     });
-
-    flushList('list-at-end');
-    
-    return elements;
   };
 
   return (
@@ -122,11 +101,12 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
           id="pdf-preview"
           className={cn(
             'bg-white text-black font-body w-[210mm] min-h-[297mm] scale-[0.3] sm:scale-[0.45] md:scale-[0.35] lg:scale-[0.4] xl:scale-[0.5] origin-top-left',
-            template
+            `template-${template}`
           )}
           style={{
             '--preview-primary': primaryColor,
             color: textColor,
+             fontSize: '18px',
           } as React.CSSProperties}
         >
           <div className="preview-header">

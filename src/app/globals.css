@@ -69,7 +69,7 @@
   
   /* PDF Preview Template Styles */
   .template-classic {
-    @apply border-4 p-8 text-center text-lg;
+    @apply border-4 p-8 text-lg;
     border-color: var(--preview-primary);
   }
   .template-classic .preview-header {
@@ -83,21 +83,21 @@
     color: var(--preview-primary);
   }
   .template-classic .preview-content h2 {
-    @apply text-2xl font-bold font-headline mt-6 mb-2;
+    @apply text-2xl font-bold font-headline mt-6 mb-2 text-center;
     color: var(--preview-primary);
   }
   .template-classic .preview-content p, .template-classic .preview-content li {
-    @apply mb-2 leading-relaxed;
+    @apply mb-2 leading-relaxed text-center;
   }
   .template-classic .preview-content ul {
-      @apply list-disc list-inside;
+      @apply list-disc list-inside text-center;
   }
   .template-classic .preview-footer {
     @apply mt-8 text-center text-xs;
   }
 
   .template-modern {
-    @apply p-8 relative text-center text-lg;
+    @apply p-8 relative text-lg;
   }
   .template-modern::before {
     content: '';
@@ -111,24 +111,24 @@
     @apply max-h-16 w-auto mb-6 mx-auto;
   }
   .template-modern .preview-title {
-    @apply text-5xl font-bold font-headline;
+    @apply text-5xl font-bold font-headline text-center;
   }
   .template-modern .preview-content h2 {
-    @apply text-2xl font-bold font-headline mt-6 mb-2 border-b-2 pb-1;
+    @apply text-2xl font-bold font-headline mt-6 mb-2 border-b-2 pb-1 text-center;
     border-color: var(--preview-primary);
   }
   .template-modern .preview-content p, .template-modern .preview-content li {
-    @apply mb-2;
+    @apply mb-2 text-center;
   }
   .template-modern .preview-content ul {
-      @apply list-disc list-inside;
+      @apply list-disc list-inside text-center;
   }
   .template-modern .preview-footer {
     @apply mt-8 text-center text-xs;
   }
   
   .template-minimalist {
-    @apply p-8 text-center text-lg;
+    @apply p-8 text-lg;
   }
   .template-minimalist .preview-header {
     @apply mb-6 pb-4 border-b;
@@ -137,16 +137,16 @@
     @apply hidden;
   }
   .template-minimalist .preview-title {
-    @apply text-3xl font-light font-headline tracking-widest uppercase;
+    @apply text-3xl font-light font-headline tracking-widest uppercase text-center;
   }
   .template-minimalist .preview-content h2 {
-    @apply text-xl font-semibold font-headline mt-6 mb-3;
+    @apply text-xl font-semibold font-headline mt-6 mb-3 text-center;
   }
   .template-minimalist .preview-content p, .template-minimalist .preview-content li {
-    @apply mb-2;
+    @apply mb-2 text-center;
   }
   .template-minimalist .preview-content ul {
-      @apply list-none p-0;
+      @apply list-none p-0 text-center;
   }
   .template-minimalist .preview-content ul li::before {
     content: '→';
