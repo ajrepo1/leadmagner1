@@ -69,7 +69,7 @@
   
   /* PDF Preview Template Styles */
   .template-classic {
-    @apply border-4 p-8 text-lg;
+    @apply p-8;
     border-color: var(--preview-primary);
   }
   .template-classic .preview-header {
@@ -79,7 +79,7 @@
     @apply max-h-20 w-auto mx-auto mb-4;
   }
   .template-classic .preview-title {
-    @apply text-4xl font-bold font-headline;
+    @apply text-4xl font-bold font-headline text-center;
     color: var(--preview-primary);
   }
   .template-classic .preview-content h2 {
@@ -97,7 +97,7 @@
   }
 
   .template-modern {
-    @apply p-8 relative text-lg;
+    @apply p-8 relative;
   }
   .template-modern::before {
     content: '';
@@ -128,7 +128,7 @@
   }
   
   .template-minimalist {
-    @apply p-8 text-lg;
+    @apply p-8;
   }
   .template-minimalist .preview-header {
     @apply mb-6 pb-4 border-b;
