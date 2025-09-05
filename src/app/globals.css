@@ -165,18 +165,4 @@
   .template-minimalist .preview-footer {
     @apply mt-8 pt-4 border-t text-center text-xs;
   }
-
-  /* React Quill styles override */
-  .dark .ql-snow {
-    @apply bg-white text-gray-900;
-  }
-  .dark .ql-toolbar {
-    @apply border-gray-300;
-  }
-  .dark .ql-container {
-    @apply border-gray-300;
-  }
-  .dark .ql-editor {
-      min-height: 24rem; /* h-96 */
-  }
 }

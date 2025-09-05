@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { FC } from 'react';
@@ -29,47 +30,42 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
   const renderContentForPreview = (text: string) => {
     const lines = text.split('\n');
     const elements = [];
-    let inList = false;
+    let listItems: string[] = [];
+    
+    const flushList = (key: string) => {
+      if (listItems.length > 0) {
+        elements.push(
+          <ul key={key} className="list-disc list-inside mb-4 text-left">
+            {listItems.map((item, index) => <li key={index}>{item}</li>)}
+          </ul>
+        );
+        listItems = [];
+      }
+    };
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
+
       if (line.startsWith('### ')) {
-        if (inList) {
-          elements.push(</ul>);
-          inList = false;
-        }
+        flushList(`ul-${i}-pre`);
         elements.push(<h3 key={i} className="text-xl font-bold mt-4 mb-2 text-center">{line.substring(4)}</h3>);
       } else if (line.startsWith('## ')) {
-        if (inList) {
-          elements.push(</ul>);
-          inList = false;
-        }
+        flushList(`ul-${i}-pre`);
         elements.push(<h2 key={i} className="text-2xl font-bold mt-6 mb-3 text-center">{line.substring(3)}</h2>);
       } else if (line.startsWith('# ')) {
-        if (inList) {
-          elements.push(</ul>);
-          inList = false;
-        }
+        flushList(`ul-${i}-pre`);
         elements.push(<h1 key={i} className="text-3xl font-bold mt-8 mb-4 text-center">{line.substring(2)}</h1>);
       } else if (line.startsWith('- ') || line.startsWith('* ')) {
-        if (!inList) {
-          elements.push(<ul key={`ul-${i}`} className="list-disc list-inside mb-4 text-left">);
-          inList = true;
-        }
-        elements.push(<li key={i}>{line.substring(2)}</li>);
+        listItems.push(line.substring(2));
       } else {
-        if (inList) {
-          elements.push(</ul>);
-          inList = false;
-        }
+        flushList(`ul-${i}-pre`);
         if (line) {
           elements.push(<p key={i} className="mb-4 text-left">{line}</p>);
         }
       }
     }
-    if (inList) {
-      elements.push(</ul>);
-    }
+    flushList('ul-final');
+
     return elements;
   };
 
@@ -129,6 +125,7 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
         const trimmedLine = line.trim();
         let textToRender = trimmedLine;
         let isHeader = false;
+        let isList = false;
 
         if (trimmedLine.startsWith('# ')) {
           doc.setFont('helvetica', 'bold');
@@ -147,8 +144,11 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
           isHeader = true;
         } else if (trimmedLine.startsWith('- ') || trimmedLine.startsWith('* ')) {
           textToRender = `• ${trimmedLine.substring(2)}`;
+          isList = true;
         }
         
+        if (!textToRender) continue;
+
         const splitText = doc.splitTextToSize(textToRender, pageWidth - margin * 2);
         
         for (const textLine of splitText) {
@@ -157,8 +157,8 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
                 cursor = margin;
             }
             const align = isHeader ? 'center' : 'left';
-            const xPos = isHeader ? pageWidth / 2 : margin;
-            doc.text(textLine, xPos, cursor, { align });
+            const xPos = isList ? margin + 10 : (isHeader ? pageWidth / 2 : margin);
+            doc.text(textLine, xPos, cursor, { align: isHeader ? 'center' : 'left' });
             cursor += (isHeader ? 18 : 14);
         }
         cursor += (isHeader ? 8 : 4);
@@ -198,7 +198,7 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
         <div
           id="pdf-preview"
           className={cn(
-            'bg-white text-black font-body w-full min-h-[29.7cm] p-8',
+            'bg-white text-black font-body w-full min-h-full p-8', // min-h-full instead of fixed cm
             `template-${template}`
           )}
           style={{
