@@ -17,7 +17,7 @@ const GenerateCoreLeadMagnetContentInputSchema = z.object({
 export type GenerateCoreLeadMagnetContentInput = z.infer<typeof GenerateCoreLeadMagnetContentInputSchema>;
 
 const GenerateCoreLeadMagnetContentOutputSchema = z.object({
-  content: z.string().describe('The generated core content for the lead magnet, including how-to steps.'),
+  content: z.string().describe('The generated core content for the lead magnet, formatted as HTML.'),
 });
 export type GenerateCoreLeadMagnetContentOutput = z.infer<typeof GenerateCoreLeadMagnetContentOutputSchema>;
 
@@ -33,11 +33,11 @@ const prompt = ai.definePrompt({
 
 You will generate the core content for a lead magnet of type "{{leadMagnetType}}" in the niche "{{niche}}". The content should be comprehensive and detailed, aiming for a word count of at least 800 words to ensure it's valuable and spans multiple pages.
 
-Your response MUST be formatted as follows:
-1.  The very first line MUST be the title of the lead magnet.
-2.  Use '###' for headings (e.g., '### Step 1: Do this'). Do not include any other markdown like bolding or asterisks.
-3.  Use '- ' for list items.
-4.  Ensure there are two newlines between the title and the first line of content.
+Your response MUST be a single string of HTML content.
+1.  The very first element MUST be an <h1> tag containing the title of the lead magnet.
+2.  Use <h2> or <h3> for headings.
+3.  Use <p> for paragraphs and <ul>/<ol> and <li> for lists.
+4.  Do not include <html>, <head>, or <body> tags.
 
 Niche: {{niche}}
 Lead Magnet Type: {{leadMagnetType}}
@@ -53,6 +53,25 @@ const generateCoreLeadMagnetContentFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+
+    if (!output) {
+      return { content: '' };
+    }
+
+    // Simple parsing to extract title and content if AI doesn't follow instructions perfectly
+    const match = output.content.match(/<h1>(.*?)<\/h1>/);
+    let title = `Your ${input.leadMagnetType} on ${input.niche}`;
+    let content = output.content;
+    
+    if (match && match[1]) {
+      title = match[1];
+      // The content for the editor should not include the title
+      content = output.content.substring(match[0].length).trim();
+    }
+    
+    return {
+      // The content field is now an object containing both title and content
+      content: JSON.stringify({ title, content }),
+    };
   }
 );

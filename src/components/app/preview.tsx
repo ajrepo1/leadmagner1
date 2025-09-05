@@ -1,7 +1,6 @@
 'use client';
 
 import type { FC } from 'react';
-import { useMemo } from 'react';
 import type { LeadMagnet } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
@@ -11,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { jsPDF } from "jspdf";
 import 'jspdf-autotable';
 import type { UserOptions } from 'jspdf-autotable';
+import 'react-quill/dist/quill.snow.css'; // import styles
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -38,23 +38,25 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
       
       doc.setTextColor(textColor);
 
-      const addWrappedText = (text: string, x: number, y: number, maxWidth: number, options = {}) => {
-        const lines = doc.splitTextToSize(text, maxWidth);
-        doc.text(lines, x, y, options);
-        return (lines.length * doc.getLineHeight()) / doc.getFont().scaleFactor;
-      };
-      
       const pageHeight = doc.internal.pageSize.height;
       const pageWidth = doc.internal.pageSize.width;
       const margin = 40;
-      let cursor = margin;
       
+      const contentElement = document.createElement('div');
+      contentElement.innerHTML = content;
+      
+      // Remove styles that conflict with PDF generation
+      contentElement.querySelectorAll('*').forEach(el => {
+          el.removeAttribute('style');
+      });
+
       // Title
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(28);
       doc.setTextColor(primaryColor);
-      addWrappedText(title, pageWidth / 2, cursor, pageWidth - margin * 2, { align: 'center' });
-      cursor += 40;
+      doc.text(title, pageWidth / 2, margin, { align: 'center' });
+
+      let cursor = margin + 30;
 
       // Logo
       if (logoUrl) {
@@ -79,50 +81,25 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
       }
 
       // Content
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(12);
-      doc.setTextColor(textColor);
-      
-      const lines = content.split('\n');
-      for (const line of lines) {
-        if (cursor > pageHeight - margin) {
-          doc.addPage();
-          cursor = margin;
+      doc.html(contentElement, {
+        x: margin,
+        y: cursor,
+        width: pageWidth - (margin * 2),
+        windowWidth: pageWidth - (margin * 2),
+        autoPaging: 'text',
+        callback: (doc) => {
+            // Footer
+            const pageCount = doc.internal.getNumberOfPages();
+            doc.setFontSize(8);
+            for (let i = 1; i <= pageCount; i++) {
+                doc.setPage(i);
+                doc.text(`Page ${i} of ${pageCount}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
+                doc.text('Generated with Lead Magnet Forge', pageWidth-margin, pageHeight - 10, {align: 'right'})
+            }
+            doc.save(`${title.replace(/ /g, '_')}.pdf`);
+            toast({ title: 'PDF downloaded successfully!', variant: 'default' });
         }
-
-        if (line.startsWith('### ')) {
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(18);
-          doc.setTextColor(primaryColor);
-          cursor += 10;
-          const hHeight = addWrappedText(line.substring(4), pageWidth / 2, cursor, pageWidth - margin * 2, { align: 'center' });
-          cursor += hHeight + 5;
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(12);
-          doc.setTextColor(textColor);
-        } else if (line.startsWith('- ')) {
-          const itemText = `• ${line.substring(2)}`;
-          const pHeight = addWrappedText(itemText, margin + 10, cursor, pageWidth - margin * 2 - 10);
-          cursor += pHeight;
-        } else if (line.trim() !== '') {
-           const pHeight = addWrappedText(line, margin, cursor, pageWidth - margin * 2);
-           cursor += pHeight;
-        } else {
-            cursor += 10;
-        }
-      }
-
-      // Footer
-      const pageCount = doc.internal.getNumberOfPages();
-      doc.setFontSize(8);
-      for (let i = 1; i <= pageCount; i++) {
-        doc.setPage(i);
-        doc.text(`Page ${i} of ${pageCount}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
-        doc.text('Generated with Lead Magnet Forge', pageWidth-margin, pageHeight - 10, {align: 'right'})
-      }
-
-      doc.save(`${title.replace(/ /g, '_')}.pdf`);
-      toast({ title: 'PDF downloaded successfully!', variant: 'default' });
+      });
 
     } catch (error) {
       console.error(error);
@@ -130,37 +107,6 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
     }
   };
   
-  const renderedContent = useMemo(() => {
-    const lines = content.split('\n');
-    let elements = [];
-    let listItems = [];
-
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-
-        if (!line.startsWith('- ') && listItems.length > 0) {
-            elements.push(<ul key={`ul-${i - 1}`}>{listItems}</ul>);
-            listItems = [];
-        }
-
-        if (line.startsWith('### ')) {
-            elements.push(<h2 key={i}>{line.substring(4)}</h2>);
-        } else if (line.startsWith('- ')) {
-            listItems.push(<li key={i}>{line.substring(2)}</li>);
-        } else if (line.trim() === '') {
-            elements.push(<br key={i} />);
-        } else {
-            elements.push(<p key={i}>{line}</p>);
-        }
-    }
-
-    if (listItems.length > 0) {
-        elements.push(<ul key={`ul-${lines.length}`}>{listItems}</ul>);
-    }
-
-    return elements;
-  }, [content]);
-
   return (
     <div className="flex flex-col h-full">
       <div className="flex justify-between items-center mb-4">
@@ -174,7 +120,7 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
         <div
           id="pdf-preview"
           className={cn(
-            'bg-white text-black font-body w-full min-h-[297mm] p-8',
+            'bg-white text-black font-body w-full min-h-[297mm] p-8 quill-snow',
             `template-${template}`
           )}
           style={{
@@ -187,9 +133,10 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
             {logoUrl && <img src={logoUrl} alt="Logo" className="preview-logo" data-ai-hint="logo" />}
             <h1 className="preview-title">{title}</h1>
           </div>
-          <div className="preview-content">
-             {renderedContent}
-          </div>
+          <div
+            className="preview-content ql-editor"
+            dangerouslySetInnerHTML={{ __html: content }}
+           />
           <div className="preview-footer">
             <p>Generated with Lead Magnet Forge</p>
           </div>

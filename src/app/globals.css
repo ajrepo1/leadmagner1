@@ -82,14 +82,16 @@
     @apply text-4xl font-bold font-headline text-center;
     color: var(--preview-primary);
   }
-  .template-classic .preview-content h2 {
+  .template-classic .preview-content h1,
+  .template-classic .preview-content h2,
+  .template-classic .preview-content h3 {
     @apply text-2xl font-bold font-headline mt-6 mb-2 text-center;
     color: var(--preview-primary);
   }
   .template-classic .preview-content p, .template-classic .preview-content li {
     @apply mb-2 leading-relaxed text-left;
   }
-  .template-classic .preview-content ul {
+  .template-classic .preview-content ul, .template-classic .preview-content ol {
       @apply list-disc list-inside text-left;
   }
   .template-classic .preview-footer {
@@ -113,14 +115,16 @@
   .template-modern .preview-title {
     @apply text-5xl font-bold font-headline text-center;
   }
-  .template-modern .preview-content h2 {
+  .template-modern .preview-content h1,
+  .template-modern .preview-content h2,
+  .template-modern .preview-content h3 {
     @apply text-2xl font-bold font-headline mt-6 mb-2 border-b-2 pb-1 text-center;
     border-color: var(--preview-primary);
   }
   .template-modern .preview-content p, .template-modern .preview-content li {
     @apply mb-2 text-left;
   }
-  .template-modern .preview-content ul {
+  .template-modern .preview-content ul, .template-modern .preview-content ol {
       @apply list-disc list-inside text-left;
   }
   .template-modern .preview-footer {
@@ -139,7 +143,9 @@
   .template-minimalist .preview-title {
     @apply text-3xl font-light font-headline tracking-widest uppercase text-center;
   }
-  .template-minimalist .preview-content h2 {
+  .template-minimalist .preview-content h1,
+  .template-minimalist .preview-content h2,
+  .template-minimalist .preview-content h3 {
     @apply text-xl font-semibold font-headline mt-6 mb-3 text-center;
   }
   .template-minimalist .preview-content p, .template-minimalist .preview-content li {
@@ -153,7 +159,24 @@
     @apply mr-2;
     color: var(--preview-primary);
   }
+  .template-minimalist .preview-content ol {
+      @apply list-decimal list-inside text-left;
+  }
   .template-minimalist .preview-footer {
     @apply mt-8 pt-4 border-t text-center text-xs;
+  }
+
+  /* React Quill styles override */
+  .dark .ql-snow {
+    @apply bg-white text-gray-900;
+  }
+  .dark .ql-toolbar {
+    @apply border-gray-300;
+  }
+  .dark .ql-container {
+    @apply border-gray-300;
+  }
+  .dark .ql-editor {
+      min-height: 24rem; /* h-96 */
   }
 }

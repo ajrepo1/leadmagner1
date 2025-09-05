@@ -1,19 +1,25 @@
 'use client';
 
 import type { ChangeEvent, FC } from 'react';
-import { useState } from 'react';
+import { useMemo } from 'react';
 import type { StepProps, Template } from '@/lib/types';
 import Preview from './preview';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Image as ImageIcon, Palette, LayoutTemplate } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
+import 'react-quill/dist/quill.snow.css'; // import styles
+
+const ReactQuill = useMemo(
+  () => dynamic(() => import('react-quill'), { ssr: false }),
+  []
+);
 
 const templates: { name: Template; label: string; imageUrl: string }[] = [
   { name: 'classic', label: 'Classic', imageUrl: 'https://picsum.photos/200/280?random=1' },
@@ -36,6 +42,23 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
       reader.readAsDataURL(file);
     }
   };
+  
+  const modules = {
+    toolbar: [
+      [{ 'header': [1, 2, 3, false] }],
+      ['bold', 'italic', 'underline', 'strike'],
+      [{'list': 'ordered'}, {'list': 'bullet'}],
+      ['link'],
+      ['clean']
+    ],
+  };
+
+  const formats = [
+    'header',
+    'bold', 'italic', 'underline', 'strike',
+    'list', 'bullet',
+    'link'
+  ];
 
   return (
     <div className="grid lg:grid-cols-2 gap-8 w-full animate-in fade-in-50">
@@ -61,12 +84,16 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
                   </div>
                   <div>
                     <Label htmlFor="content">Content</Label>
-                    <Textarea
-                      id="content"
-                      value={appState.leadMagnet.content}
-                      onChange={(e) => onUpdateLeadMagnet('content', e.target.value)}
-                      className="h-96"
-                    />
+                     <div className="bg-white text-black">
+                      <ReactQuill
+                        theme="snow"
+                        value={appState.leadMagnet.content}
+                        onChange={(value) => onUpdateLeadMagnet('content', value)}
+                        modules={modules}
+                        formats={formats}
+                        className="h-96"
+                      />
+                    </div>
                   </div>
                 </TabsContent>
 

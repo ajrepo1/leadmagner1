@@ -87,9 +87,8 @@ export default function Home() {
           leadMagnetType: type,
         });
 
-        // Simple parsing for title
-        const [title, ...contentParts] = result.content.split('\n\n');
-        const content = contentParts.join('\n\n');
+        // The content from the AI is now a JSON string with title and content
+        const { title, content } = JSON.parse(result.content);
 
         setAppState(prev => ({
           ...prev,
@@ -97,7 +96,7 @@ export default function Home() {
           leadMagnet: {
             ...prev.leadMagnet,
             title: title || `Your ${type} on ${appState.selectedNiche}`,
-            content: content || result.content,
+            content: content || '<p></p>',
           },
           step: 'customize',
         }));
