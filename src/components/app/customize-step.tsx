@@ -7,11 +7,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Image as ImageIcon, Palette, LayoutTemplate } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { Editor } from '@tinymce/tinymce-react';
 
 const templates: { name: Template; label: string; imageUrl: string }[] = [
   { name: 'classic', label: 'Classic', imageUrl: 'https://picsum.photos/200/280?random=1' },
@@ -58,14 +58,30 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
                     />
                   </div>
                   <div>
-                    <Label htmlFor="content">Content (Markdown supported)</Label>
-                    <Textarea
-                      id="content"
-                      value={appState.leadMagnet.content}
-                      onChange={(e) => onUpdateLeadMagnet('content', e.target.value)}
-                      className="h-96 font-mono"
-                      placeholder="Use markdown for formatting. For example:&#10;# Heading 1&#10;## Heading 2&#10;- List item"
-                    />
+                    <Label htmlFor="content">Content</Label>
+                    <div className="bg-white mt-2">
+                      <Editor
+                        apiKey="YOUR_TINYMCE_API_KEY"
+                        init={{
+                          height: 400,
+                          menubar: false,
+                          plugins: [
+                            'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
+                            'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
+                            'insertdatetime', 'media', 'table', 'code', 'help', 'wordcount'
+                          ],
+                          toolbar: 'undo redo | blocks | ' +
+                            'bold italic forecolor | alignleft aligncenter ' +
+                            'alignright alignjustify | bullist numlist outdent indent | ' +
+                            'removeformat | help',
+                          content_style: 'body { font-family:Inter,sans-serif; font-size:14px }',
+                          skin: (document.body.classList.contains('dark') ? 'oxide-dark' : 'oxide'),
+                          content_css: (document.body.classList.contains('dark') ? 'dark' : 'default')
+                        }}
+                        value={appState.leadMagnet.content}
+                        onEditorChange={(content) => onUpdateLeadMagnet('content', content)}
+                      />
+                    </div>
                   </div>
                 </TabsContent>
 

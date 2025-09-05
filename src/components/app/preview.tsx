@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { jsPDF } from "jspdf";
 import 'jspdf-autotable';
 import type { UserOptions } from 'jspdf-autotable';
+import { htmlToText } from 'html-to-text';
 
 declare module 'jspdf' {
   interface jsPDF {
@@ -26,48 +27,6 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
   const { toast } = useToast();
   const { title, content, customization } = leadMagnet;
   const { logoUrl, primaryColor, textColor, template } = customization;
-
-  const renderContentForPreview = (text: string) => {
-    const lines = text.split('\n');
-    const elements = [];
-    let listItems: string[] = [];
-    
-    const flushList = (key: string) => {
-      if (listItems.length > 0) {
-        elements.push(
-          <ul key={key} className="list-disc list-inside my-4 text-left">
-            {listItems.map((item, index) => <li key={index}>{item}</li>)}
-          </ul>
-        );
-        listItems = [];
-      }
-    };
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-
-      if (line.startsWith('### ')) {
-        flushList(`ul-${i}-pre`);
-        elements.push(<h3 key={i} className="text-xl font-bold mt-4 mb-2 text-center">{line.substring(4)}</h3>);
-      } else if (line.startsWith('## ')) {
-        flushList(`ul-${i}-pre`);
-        elements.push(<h2 key={i} className="text-2xl font-bold mt-6 mb-3 text-center">{line.substring(3)}</h2>);
-      } else if (line.startsWith('# ')) {
-        flushList(`ul-${i}-pre`);
-        elements.push(<h1 key={i} className="text-3xl font-bold mt-8 mb-4 text-center">{line.substring(2)}</h1>);
-      } else if (line.startsWith('- ') || line.startsWith('* ')) {
-        listItems.push(line.substring(2));
-      } else {
-        flushList(`ul-${i}-pre`);
-        if (line) {
-          elements.push(<p key={i} className="my-4 text-left">{line}</p>);
-        }
-      }
-    }
-    flushList('ul-final');
-
-    return elements;
-  };
 
   const handleDownload = async () => {
     toast({ title: 'Generating PDF...', description: 'Please wait a moment.' });
@@ -87,8 +46,9 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(28);
       doc.setTextColor(primaryColor);
-      doc.text(title, pageWidth / 2, cursor, { align: 'center' });
-      cursor += 30;
+      const titleLines = doc.splitTextToSize(title, pageWidth - margin * 2);
+      doc.text(titleLines, pageWidth / 2, cursor, { align: 'center' });
+      cursor += (titleLines.length * 20) + 10;
 
       // Logo
       if (logoUrl) {
@@ -96,15 +56,19 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
               const response = await fetch(logoUrl);
               const blob = await response.blob();
               const reader = new FileReader();
-              const dataUrl = await new Promise(resolve => {
-                  reader.onload = e => resolve(e.target.result);
+              const dataUrl = await new Promise<string>(resolve => {
+                  reader.onload = e => resolve(e.target!.result as string);
                   reader.readAsDataURL(blob);
               });
               const img = new Image();
-              img.src = dataUrl as string;
+              img.src = dataUrl;
               await new Promise(resolve => img.onload = resolve);
               const imgWidth = 60;
               const imgHeight = (img.height * imgWidth) / img.width;
+              if (cursor + imgHeight > pageHeight - margin) {
+                doc.addPage();
+                cursor = margin;
+              }
               doc.addImage(img, 'PNG', (pageWidth - imgWidth) / 2, cursor, imgWidth, imgHeight);
               cursor += imgHeight + 20;
           } catch (e) {
@@ -113,62 +77,81 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
       }
       
       doc.setTextColor(textColor);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(12);
 
-      const lines = content.split('\n');
+      const plainTextContent = htmlToText(content, {
+        wordwrap: false,
+        selectors: [
+          { selector: 'h1', options: { uppercase: false, prefix: 'H1: ' } },
+          { selector: 'h2', options: { uppercase: false, prefix: 'H2: ' } },
+          { selector: 'h3', options: { uppercase: false, prefix: 'H3: ' } },
+          { selector: 'li', options: { itemPrefix: '• ' } },
+        ]
+      });
+
+      const lines = plainTextContent.split('\n');
+      
       for (const line of lines) {
-        if (cursor > pageHeight - margin) {
+        if (cursor > pageHeight - margin - 20) {
           doc.addPage();
           cursor = margin;
         }
+        
         const trimmedLine = line.trim();
+        if (!trimmedLine) {
+            cursor += 10; // Add space for empty lines
+            continue;
+        }
+
         let textToRender = trimmedLine;
         let isHeader = false;
-        let isList = false;
+        let headerAlign: 'center' | 'left' = 'left';
+        let fontSize = 12;
+        let fontStyle = 'normal';
 
-        if (trimmedLine.startsWith('# ')) {
-          doc.setFont('helvetica', 'bold');
+        if (trimmedLine.startsWith('H1: ')) {
           doc.setFontSize(22);
-          textToRender = trimmedLine.substring(2);
-          isHeader = true;
-        } else if (trimmedLine.startsWith('## ')) {
           doc.setFont('helvetica', 'bold');
-          doc.setFontSize(18);
-          textToRender = trimmedLine.substring(3);
-          isHeader = true;
-        } else if (trimmedLine.startsWith('### ')) {
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(14);
           textToRender = trimmedLine.substring(4);
           isHeader = true;
-        } else if (trimmedLine.startsWith('- ') || trimmedLine.startsWith('* ')) {
-          textToRender = `• ${trimmedLine.substring(2)}`;
-          isList = true;
+          headerAlign = 'center';
+        } else if (trimmedLine.startsWith('H2: ')) {
+          doc.setFontSize(18);
+          doc.setFont('helvetica', 'bold');
+          textToRender = trimmedLine.substring(4);
+          isHeader = true;
+           headerAlign = 'center';
+        } else if (trimmedLine.startsWith('H3: ')) {
+          doc.setFontSize(14);
+          doc.setFont('helvetica', 'bold');
+          textToRender = trimmedLine.substring(4);
+          isHeader = true;
+           headerAlign = 'center';
+        } else if (trimmedLine.startsWith('• ')) {
+           doc.setFontSize(12);
+           doc.setFont('helvetica', 'normal');
+           textToRender = ` ${trimmedLine}`;
+        } else {
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
         }
         
-        if (!textToRender) continue;
-
-        const splitText = doc.splitTextToSize(textToRender, pageWidth - margin * 2);
+        const splitText = doc.splitTextToSize(textToRender, pageWidth - margin * 2 - (trimmedLine.startsWith('• ') ? 10 : 0));
         
         for (const textLine of splitText) {
             if (cursor > pageHeight - margin) {
                 doc.addPage();
                 cursor = margin;
             }
-            const align = isHeader ? 'center' : 'left';
-            const xPos = isList ? margin + 10 : (isHeader ? pageWidth / 2 : margin);
-            doc.text(textLine, xPos, cursor, { align: isHeader ? 'center' : 'left' });
-            cursor += (isHeader ? 18 : 14);
+            const xPos = isHeader ? pageWidth / 2 : (trimmedLine.startsWith('• ') ? margin + 5 : margin);
+            const align = isHeader ? headerAlign : 'left';
+            doc.text(textLine, xPos, cursor, { align });
+            cursor += 14; 
         }
-        cursor += (isHeader ? 8 : 4);
         
-        // Reset font for next line
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(12);
+        cursor += isHeader ? 8 : 4;
       }
 
-      const pageCount = doc.internal.getNumberOfPages();
+      const pageCount = (doc.internal as any).getNumberOfPages();
       doc.setFontSize(8);
       for (let i = 1; i <= pageCount; i++) {
           doc.setPage(i);
@@ -211,7 +194,7 @@ const Preview: FC<PreviewProps> = ({ leadMagnet }) => {
             {logoUrl && <img src={logoUrl} alt="Logo" className="preview-logo" data-ai-hint="logo" />}
             <h1 className="preview-title">{title}</h1>
           </div>
-          <div className="preview-content">{renderContentForPreview(content)}</div>
+          <div className="preview-content" dangerouslySetInnerHTML={{ __html: content }}></div>
           <div className="preview-footer">
             <p>Generated with Lead Magnet Forge</p>
           </div>

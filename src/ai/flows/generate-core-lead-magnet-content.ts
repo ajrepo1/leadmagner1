@@ -17,7 +17,7 @@ const GenerateCoreLeadMagnetContentInputSchema = z.object({
 export type GenerateCoreLeadMagnetContentInput = z.infer<typeof GenerateCoreLeadMagnetContentInputSchema>;
 
 const GenerateCoreLeadMagnetContentOutputSchema = z.object({
-  content: z.string().describe('The generated core content for the lead magnet, formatted as markdown.'),
+  content: z.string().describe('The generated core content for the lead magnet, formatted as HTML.'),
 });
 export type GenerateCoreLeadMagnetContentOutput = z.infer<typeof GenerateCoreLeadMagnetContentOutputSchema>;
 
@@ -33,10 +33,10 @@ const prompt = ai.definePrompt({
 
 You will generate the core content for a lead magnet of type "{{leadMagnetType}}" in the niche "{{niche}}". The content should be comprehensive and detailed, aiming for a word count of at least 800 words to ensure it's valuable and spans multiple pages.
 
-Your response MUST be a single string of markdown content.
-1.  The very first element MUST be an H1 heading (#) containing the title of the lead magnet.
-2.  Use H2 (##) or H3 (###) for subheadings.
-3.  Use paragraphs for text and unordered lists (-) for list items.
+Your response MUST be a single string of well-formatted HTML.
+1.  The very first element MUST be an H1 heading containing the title of the lead magnet.
+2.  Use H2 or H3 for subheadings.
+3.  Use <p> for paragraphs and <ul> with <li> for list items.
 4.  Do not include any characters like '*' or ':' in the text.
 
 Niche: {{niche}}
@@ -58,11 +58,13 @@ const generateCoreLeadMagnetContentFlow = ai.defineFlow(
       return { content: '' };
     }
 
-    const lines = output.content.split('\n');
-    const titleLine = lines.find(line => line.startsWith('# '));
-    const title = titleLine ? titleLine.substring(2) : `Your ${input.leadMagnetType} on ${input.niche}`;
-    const content = lines.filter(line => !line.startsWith('# ')).join('\n');
-    
+    // Extract title from the first H1 tag
+    const titleMatch = output.content.match(/<h1>(.*?)<\/h1>/);
+    const title = titleMatch ? titleMatch[1] : `Your ${input.leadMagnetType} on ${input.niche}`;
+
+    // Remove the first H1 tag from the content
+    const content = output.content.replace(/<h1>.*?<\/h1>/, '');
+
     return {
       content: JSON.stringify({ title, content }),
     };

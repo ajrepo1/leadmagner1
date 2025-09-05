@@ -14,7 +14,7 @@ export type LeadMagnetCustomization = {
 
 export type LeadMagnet = {
   title: string;
-  content: string;
+  content: string; // This will now store HTML content
   customization: LeadMagnetCustomization;
 };
 
