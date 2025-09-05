@@ -16,7 +16,7 @@ import CustomizeStep from '@/components/app/customize-step';
 import Loading from './loading';
 
 const steps: { name: Step; title: string }[] = [
-  { name: 'niche', title: 'Select Your Niche' },
+  { name: 'niche', title: 'Enter Topic' },
   { name: 'type', title: 'Choose a Format' },
   { name: 'customize', title: 'Customize & Download' },
 ];

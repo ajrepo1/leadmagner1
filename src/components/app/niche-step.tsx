@@ -38,7 +38,7 @@ const NicheStep: FC<Pick<StepProps, 'appState' | 'onKeywordChange' | 'onFindNich
   return (
     <Card className="w-full max-w-3xl mx-auto animate-in fade-in-50">
       <CardHeader>
-        <CardTitle className="font-headline text-2xl">Find Your Niche</CardTitle>
+        <CardTitle className="font-headline text-2xl">Enter topic</CardTitle>
         <CardDescription>
           Start by entering a broad topic or keyword related to your business. We&apos;ll help you drill down.
         </CardDescription>
