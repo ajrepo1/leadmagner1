@@ -1,6 +1,8 @@
 'use client';
 
 import type { ChangeEvent, FC } from 'react';
+import { useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import type { StepProps, Template } from '@/lib/types';
 import Preview from './preview';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,6 +13,7 @@ import { Image as ImageIcon, Palette, LayoutTemplate, FileText } from 'lucide-re
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import 'react-quill/dist/quill.snow.css';
 
 const templates: { name: Template; label: string; imageUrl: string }[] = [
   { name: 'classic', label: 'Classic', imageUrl: 'https://picsum.photos/200/280?random=1' },
@@ -23,6 +26,11 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
   onUpdateLeadMagnet,
   onUpdateCustomization,
 }) => {
+  const ReactQuill = useMemo(
+    () => dynamic(() => import('react-quill'), { ssr: false }),
+    []
+  );
+
   const handleLogoUpload = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
@@ -116,13 +124,15 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
                     />
                   </div>
                   <div>
-                    <Label>Generated Content (Preview)</Label>
-                    <div className="mt-2 rounded-md border bg-muted p-4 text-sm h-[400px] overflow-y-auto"
-                      dangerouslySetInnerHTML={{ __html: appState.leadMagnet.content }}
-                    />
-                     <p className="text-xs text-muted-foreground mt-2">
-                      The AI-generated content is shown here. It can be edited in the final downloaded document if needed.
-                    </p>
+                    <Label htmlFor="content">Content</Label>
+                     <div className="bg-white text-black">
+                      <ReactQuill
+                        theme="snow"
+                        value={appState.leadMagnet.content}
+                        onChange={(value) => onUpdateLeadMagnet('content', value)}
+                        className="h-[400px]"
+                      />
+                    </div>
                   </div>
                 </TabsContent>
               </div>
