@@ -7,11 +7,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Image as ImageIcon, Palette, LayoutTemplate } from 'lucide-react';
+import { Image as ImageIcon, Palette, LayoutTemplate, FileText } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import { Textarea } from '@/components/ui/textarea';
 
 const templates: { name: Template; label: string; imageUrl: string }[] = [
   { name: 'classic', label: 'Classic', imageUrl: 'https://picsum.photos/200/280?random=1' },
@@ -39,39 +38,43 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
     <div className="grid lg:grid-cols-2 gap-8 w-full animate-in fade-in-50">
       <Card>
         <CardContent className="p-0">
-          <Tabs defaultValue="content">
+          <Tabs defaultValue="template">
             <TabsList className="w-full justify-start rounded-b-none rounded-t-lg p-2 h-auto bg-muted">
-              <TabsTrigger value="content" className="flex-1"><Palette className="h-4 w-4 mr-2" /> Content</TabsTrigger>
-              <TabsTrigger value="design" className="flex-1"><ImageIcon className="h-4 w-4 mr-2" /> Design</TabsTrigger>
               <TabsTrigger value="template" className="flex-1"><LayoutTemplate className="h-4 w-4 mr-2" /> Template</TabsTrigger>
+              <TabsTrigger value="design" className="flex-1"><Palette className="h-4 w-4 mr-2" /> Branding</TabsTrigger>
+              <TabsTrigger value="content" className="flex-1"><FileText className="h-4 w-4 mr-2" /> Content</TabsTrigger>
             </TabsList>
 
             <ScrollArea className="h-[70vh]">
               <div className="p-6">
-                <TabsContent value="content" className="space-y-4">
-                  <div>
-                    <Label htmlFor="title">Title</Label>
-                    <Input
-                      id="title"
-                      value={appState.leadMagnet.title}
-                      onChange={(e) => onUpdateLeadMagnet('title', e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="content">Content</Label>
-                    <Textarea
-                      id="content"
-                      value={appState.leadMagnet.content}
-                      onChange={(e) => onUpdateLeadMagnet('content', e.target.value)}
-                      className="h-[400px] mt-2"
-                      placeholder="Use markdown for formatting. E.g., # Heading, - List item"
-                    />
-                     <p className="text-xs text-muted-foreground mt-2">
-                      Use markdown for formatting. For example: `# Title`, `## Subtitle`, and `- List item`. The live preview will update as you type.
-                    </p>
+                <TabsContent value="template">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    {templates.map(template => (
+                      <div key={template.name}>
+                        <button
+                          onClick={() => onUpdateCustomization('template', template.name)}
+                          className={cn(
+                            'rounded-md border-2 p-1 transition-all w-full',
+                            appState.leadMagnet.customization.template === template.name
+                              ? 'border-primary ring-2 ring-primary'
+                              : 'border-transparent hover:border-primary/50'
+                          )}
+                        >
+                          <Image
+                            src={template.imageUrl}
+                            alt={template.label}
+                            width={200}
+                            height={280}
+                            data-ai-hint="template thumbnail"
+                            className="rounded-sm aspect-[5/7] object-cover"
+                          />
+                        </button>
+                        <p className="text-center text-sm font-medium mt-2">{template.label}</p>
+                      </div>
+                    ))}
                   </div>
                 </TabsContent>
-
+                
                 <TabsContent value="design" className="space-y-6">
                   <div>
                     <Label htmlFor="logo">Logo</Label>
@@ -103,31 +106,23 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
                   </div>
                 </TabsContent>
 
-                <TabsContent value="template">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    {templates.map(template => (
-                      <div key={template.name}>
-                        <button
-                          onClick={() => onUpdateCustomization('template', template.name)}
-                          className={cn(
-                            'rounded-md border-2 p-1 transition-all w-full',
-                            appState.leadMagnet.customization.template === template.name
-                              ? 'border-primary ring-2 ring-primary'
-                              : 'border-transparent hover:border-primary/50'
-                          )}
-                        >
-                          <Image
-                            src={template.imageUrl}
-                            alt={template.label}
-                            width={200}
-                            height={280}
-                            data-ai-hint="template thumbnail"
-                            className="rounded-sm aspect-[5/7] object-cover"
-                          />
-                        </button>
-                        <p className="text-center text-sm font-medium mt-2">{template.label}</p>
-                      </div>
-                    ))}
+                <TabsContent value="content" className="space-y-4">
+                  <div>
+                    <Label htmlFor="title">Title</Label>
+                    <Input
+                      id="title"
+                      value={appState.leadMagnet.title}
+                      onChange={(e) => onUpdateLeadMagnet('title', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Generated Content (Preview)</Label>
+                    <div className="mt-2 rounded-md border bg-muted p-4 text-sm h-[400px] overflow-y-auto"
+                      dangerouslySetInnerHTML={{ __html: appState.leadMagnet.content }}
+                    />
+                     <p className="text-xs text-muted-foreground mt-2">
+                      The AI-generated content is shown here. It can be edited in the final downloaded document if needed.
+                    </p>
                   </div>
                 </TabsContent>
               </div>
