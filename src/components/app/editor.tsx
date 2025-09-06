@@ -11,6 +11,9 @@ interface EditorProps {
 }
 
 const htmlToEditorJsData = (html: string): OutputData => {
+  if (typeof window === 'undefined') {
+    return { time: Date.now(), blocks: [], version: '2.29.1' };
+  }
   const blocks = [];
   const tempDiv = document.createElement('div');
   tempDiv.innerHTML = html;
@@ -76,16 +79,25 @@ const editorJsDataToHtml = (data: OutputData): string => {
 
 const Editor: React.FC<EditorProps> = ({ initialContent, onChange }) => {
   const editorRef = useRef<EditorJS | null>(null);
-  const editorContainerId = 'editorjs-container';
+  const holderId = `editorjs-container-${React.useId()}`;
 
   useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+      
     if (!editorRef.current) {
       const editor = new EditorJS({
-        holder: editorContainerId,
+        holder: holderId,
         tools: {
           header: {
             class: Header,
             inlineToolbar: true,
+            config: {
+              placeholder: 'Enter a header',
+              levels: [1, 2, 3],
+              defaultLevel: 2
+            }
           },
           list: {
             class: List,
@@ -98,8 +110,6 @@ const Editor: React.FC<EditorProps> = ({ initialContent, onChange }) => {
           const html = editorJsDataToHtml(savedData);
           onChange(html);
         },
-        // Remove autofocus for better user experience
-        // autofocus: true, 
       });
       editorRef.current = editor;
     }
@@ -111,9 +121,9 @@ const Editor: React.FC<EditorProps> = ({ initialContent, onChange }) => {
       }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [initialContent]);
 
-  return <div id={editorContainerId} className="w-full bg-white text-black border rounded-md min-h-[400px] p-4" />;
+  return <div id={holderId} className="w-full bg-white text-black border rounded-md min-h-[400px] p-4" />;
 };
 
 export default Editor;
