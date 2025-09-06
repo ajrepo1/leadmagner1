@@ -1,19 +1,16 @@
 'use client';
 
 import type { ChangeEvent, FC } from 'react';
-import { useMemo } from 'react';
-import dynamic from 'next/dynamic';
 import type { StepProps, Template } from '@/lib/types';
 import Preview from './preview';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Image as ImageIcon, Palette, LayoutTemplate, FileText } from 'lucide-react';
+import { Palette, LayoutTemplate, FileText } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import 'react-quill/dist/quill.snow.css';
 
 const templates: { name: Template; label: string; imageUrl: string }[] = [
   { name: 'classic', label: 'Classic', imageUrl: 'https://picsum.photos/200/280?random=1' },
@@ -26,11 +23,6 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
   onUpdateLeadMagnet,
   onUpdateCustomization,
 }) => {
-  const ReactQuill = useMemo(
-    () => dynamic(() => import('react-quill'), { ssr: false }),
-    []
-  );
-
   const handleLogoUpload = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
@@ -125,13 +117,9 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
                   </div>
                   <div>
                     <Label htmlFor="content">Content</Label>
-                     <div className="bg-white text-black">
-                      <ReactQuill
-                        theme="snow"
-                        value={appState.leadMagnet.content}
-                        onChange={(value) => onUpdateLeadMagnet('content', value)}
-                        className="h-[400px]"
-                      />
+                     <div className="bg-white text-black p-4 rounded-md border min-h-[400px]"
+                        dangerouslySetInnerHTML={{ __html: appState.leadMagnet.content }}
+                     >
                     </div>
                   </div>
                 </TabsContent>
