@@ -11,6 +11,7 @@ import { Palette, LayoutTemplate, FileText } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import Editor from './editor';
 
 const templates: { name: Template; label: string; imageUrl: string }[] = [
   { name: 'classic', label: 'Classic', imageUrl: 'https://picsum.photos/200/280?random=1' },
@@ -117,10 +118,10 @@ const CustomizeStep: FC<Pick<StepProps, 'appState' | 'onUpdateLeadMagnet' | 'onU
                   </div>
                   <div>
                     <Label htmlFor="content">Content</Label>
-                     <div className="bg-white text-black p-4 rounded-md border min-h-[400px]"
-                        dangerouslySetInnerHTML={{ __html: appState.leadMagnet.content }}
-                     >
-                    </div>
+                     <Editor
+                        initialContent={appState.leadMagnet.content}
+                        onChange={(value) => onUpdateLeadMagnet('content', value)}
+                      />
                   </div>
                 </TabsContent>
               </div>
